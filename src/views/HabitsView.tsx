@@ -183,7 +183,7 @@ export function HabitsView() {
 
         {/* Right: Heatmap + Weekly % Bar Chart */}
         <section className="lg:col-span-5 flex flex-col gap-3 min-h-0">
-          <article className="bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col gap-2.5 shrink-0">
+          <article className="bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col gap-3 shrink-0">
             <div className="flex items-center justify-between">
               <div>
                 <span className="font-mono text-[10px] text-habit uppercase block">
@@ -194,16 +194,16 @@ export function HabitsView() {
                 </h2>
               </div>
               <span className="font-body text-[11px] text-on-surface-muted">
-                Brighter = fuller day
+                Last 12 weeks · Brighter = fuller
               </span>
             </div>
-            <div className="grid grid-cols-12 gap-1">
+            <div className="grid grid-cols-14 gap-1.5 w-fit">
               {heatmapCells.map((cell) => (
                 <div
                   key={cell.key}
                   title={`${cell.key}: ${cell.pct}%`}
                   className={cn(
-                    'aspect-square rounded-[4px] border border-outline/40',
+                    'w-4 h-4 rounded-[4px] border border-outline/40',
                     cell.pct === 0 && 'bg-surface-container-highest',
                     cell.pct > 0 && cell.pct < 50 && 'bg-habit/30',
                     cell.pct >= 50 && cell.pct < 90 && 'bg-habit/65',
@@ -223,7 +223,7 @@ export function HabitsView() {
                 7-Day Completion %
               </h2>
             </div>
-            <div className="flex items-end justify-between gap-2 flex-1 min-h-[100px]">
+            <div className="flex items-end justify-between gap-2.5 flex-1 min-h-[140px]">
               {weeklyBars.map((bar, idx) => (
                 <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
                   <span className="font-mono text-[10px] text-on-surface-muted tabular-nums">

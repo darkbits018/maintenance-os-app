@@ -10,6 +10,7 @@ const TABS: { id: NavTab; label: string }[] = [
   { id: 'meals', label: 'Meals' },
   { id: 'resolutions', label: 'Resolutions' },
   { id: 'review', label: 'Review' },
+  { id: 'ai', label: 'AI' },
 ];
 
 export function TopNav({ onOpenHud }: { onOpenHud: () => void }) {
