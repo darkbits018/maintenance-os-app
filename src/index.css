@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  /* Surfaces */
+  --color-surface: #0b0807;
+  --color-surface-dim: #070605;
+  --color-surface-container: #141414;
+  --color-surface-container-high: #171717;
+  --color-surface-container-highest: #1f1b19;
+
+  /* Text */
+  --color-on-surface: #ffffff;
+  --color-on-surface-variant: #cfc7c0;
+  --color-on-surface-muted: #a39a92;
+
+  /* Borders */
+  --color-outline: #2b2624;
+  --color-outline-variant: #3d3734;
+
+  /* Semantic Pillars */
+  --color-habit: #10b981;
+  --color-on-habit: #002113;
+  --color-habit-container: #003824;
+  --color-on-habit-container: #6ffbbe;
+  --color-habit-cyan: #22d3ee;
+
+  --color-savings: #f59e0b;
+  --color-on-savings: #2a1700;
+  --color-savings-container: #472a00;
+  --color-on-savings-container: #ffddb8;
+
+  --color-resolution: #8b5cf6;
+  --color-on-resolution: #0b0807;
+  --color-resolution-container: #23005c;
+  --color-on-resolution-container: #e9ddff;
+
+  --color-meal: #fb7185;
+  --color-on-meal: #2b060e;
+  --color-meal-container: #3b111a;
+  --color-on-meal-container: #ffd9df;
+  --color-meal-tangerine: #fb923c;
+
+  --color-review: #ff4d00;
+  --color-on-review: #0b0807;
+  --color-review-container: #3b1300;
+  --color-on-review-container: #ffb599;
+  --color-review-ember: #ff6a26;
+
+  --color-error: #ff5449;
+  --color-on-error: #410002;
+
+  /* Fonts */
+  --font-display: "Big Shoulders Display", sans-serif;
+  --font-body: "Schibsted Grotesk", sans-serif;
+  --font-title: "Schibsted Grotesk", sans-serif;
+  --font-label: "Schibsted Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Radii */
+  --radius-bento: 28px;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+  }
+}
+
+.bento-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.018) 100%);
+}
+
+.hero-glow {
+  background: radial-gradient(circle at 75% 25%, rgba(16, 185, 129, 0.14) 0%, rgba(34, 211, 238, 0.05) 42%, transparent 72%);
+}
+
+.review-glow {
+  background: radial-gradient(circle at 85% 20%, rgba(255, 77, 0, 0.16) 0%, transparent 65%);
+}
+
+.savings-glow {
+  background: radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.14) 0%, transparent 65%);
+}
+
+.meal-glow {
+  background: radial-gradient(circle at 85% 20%, rgba(251, 113, 133, 0.12) 0%, transparent 65%);
+}
+
+.resolution-glow {
+  background: radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.14) 0%, transparent 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
