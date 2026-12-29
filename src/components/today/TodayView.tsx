@@ -76,7 +76,7 @@ export function TodayView() {
     resolutions.find((r) => r.id === resId)?.categoryTag ?? null;
 
   const HeroCard = (
-    <article className="bento-glass hero-glow rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col justify-between gap-6">
+    <article className="bento-glass hero-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-4 flex-1 min-h-0">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <span className="font-mono text-[12px] text-on-surface-muted uppercase">
@@ -130,7 +130,7 @@ export function TodayView() {
   );
 
   const HabitsCard = (
-    <article className="bento-glass rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col gap-4">
+    <article className="bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col gap-3 flex-1 min-h-0">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-habit-container text-habit">
@@ -166,7 +166,7 @@ export function TodayView() {
   );
 
   const SavingsCard = (
-    <article className="bento-glass savings-glow rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col justify-between gap-4">
+    <article className="bento-glass savings-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-3 flex-1 min-h-0">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-savings-container text-savings">
@@ -234,7 +234,7 @@ export function TodayView() {
   );
 
   const MealsCard = (
-    <article className="bento-glass meal-glow rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col justify-between gap-4">
+    <article className="bento-glass meal-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-3 flex-1 min-h-0">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-meal-container text-meal">
@@ -295,7 +295,7 @@ export function TodayView() {
   );
 
   const ResolutionsCard = (
-    <article className="bento-glass resolution-glow rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col justify-between gap-4">
+    <article className="bento-glass resolution-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-3 flex-1 min-h-0">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-resolution-container text-resolution">
@@ -333,7 +333,7 @@ export function TodayView() {
   );
 
   const ReviewCard = (
-    <article className="bento-glass review-glow rounded-[28px] bg-surface-container border border-review/60 p-6 flex flex-col justify-between gap-4">
+    <article className="bento-glass review-glow rounded-[28px] bg-surface-container border border-review/60 p-5 flex flex-col justify-between gap-3">
       <header className="flex items-center gap-2.5">
         <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-review-container text-on-review-container">
           <Sparkles className="w-4 h-4" />
@@ -369,15 +369,15 @@ export function TodayView() {
   // Option B: Top Telemetry Strip + Balanced 2x2 Bento
   if (dashboardLayout === 'option-b') {
     return (
-      <div className="flex flex-col gap-4">
-        <article className="bento-glass hero-glow rounded-[28px] bg-surface-container border border-outline p-6 flex flex-wrap items-center justify-between gap-6">
+      <div className="flex flex-col gap-4 lg:h-full min-h-0">
+        <article className="bento-glass hero-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-wrap items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-6">
-            <RadialRing pct={stats.pct} subLabel={`${stats.completed}/${stats.total} TODAY`} size={110} />
+            <RadialRing pct={stats.pct} subLabel={`${stats.completed}/${stats.total} TODAY`} size={96} />
             <div>
               <span className="font-mono text-[12px] text-on-surface-muted uppercase">
                 {weekdayLabel} · DAY {dayOfYear} OF 365 ({yearPct}%)
               </span>
-              <h1 className="font-display text-[52px] leading-none text-on-surface uppercase">
+              <h1 className="font-display text-[48px] leading-none text-on-surface uppercase">
                 {dateLabel}
               </h1>
             </div>
@@ -390,7 +390,7 @@ export function TodayView() {
             Friday Weekly Review →
           </button>
         </article>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0">
           {HabitsCard}
           {SavingsCard}
           {MealsCard}
@@ -403,13 +403,13 @@ export function TodayView() {
   // Option C: Command-HUD Split
   if (dashboardLayout === 'option-c') {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-5 flex flex-col gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:h-full min-h-0">
+        <div className="lg:col-span-5 flex flex-col gap-4 lg:h-full min-h-0">
           {HeroCard}
           {HabitsCard}
         </div>
-        <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="lg:col-span-7 flex flex-col gap-4 lg:h-full min-h-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-0">
             {SavingsCard}
             {MealsCard}
           </div>
@@ -422,16 +422,16 @@ export function TodayView() {
 
   // Option A (Default): Asymmetric Hero-Left Bento
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-      <section className="lg:col-span-4 flex flex-col gap-4">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:h-full min-h-0 items-stretch">
+      <section className="lg:col-span-4 flex flex-col gap-4 lg:h-full min-h-0">
         {HeroCard}
         {ReviewCard}
       </section>
-      <section className="lg:col-span-4 flex flex-col gap-4">
+      <section className="lg:col-span-4 flex flex-col gap-4 lg:h-full min-h-0">
         {HabitsCard}
         {MealsCard}
       </section>
-      <section className="lg:col-span-4 flex flex-col gap-4">
+      <section className="lg:col-span-4 flex flex-col gap-4 lg:h-full min-h-0">
         {SavingsCard}
         {ResolutionsCard}
       </section>
