@@ -104,4 +104,5 @@ export type NavTab =
   | 'meals'
   | 'resolutions'
   | 'review'
+  | 'ai'
   | 'settings';

@@ -76,7 +76,7 @@ export function TodayView() {
     resolutions.find((r) => r.id === resId)?.categoryTag ?? null;
 
   const HeroCard = (
-    <article className="bento-glass hero-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-4 flex-1 min-h-0">
+    <article className="bento-glass hero-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-3 flex-1 min-h-0 overflow-hidden">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <span className="font-mono text-[12px] text-on-surface-muted uppercase">
@@ -130,7 +130,7 @@ export function TodayView() {
   );
 
   const HabitsCard = (
-    <article className="bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col gap-3 flex-1 min-h-0">
+    <article className="bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-habit-container text-habit">
@@ -166,7 +166,7 @@ export function TodayView() {
   );
 
   const SavingsCard = (
-    <article className="bento-glass savings-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-3 flex-1 min-h-0">
+    <article className="bento-glass savings-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-2.5 flex-1 min-h-0 overflow-hidden">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-savings-container text-savings">
@@ -188,7 +188,7 @@ export function TodayView() {
         </button>
       </header>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5 overflow-y-auto min-h-0">
         {activeGoals.map((goal) => {
           const saved = getGoalSavedAmount(goal.id, transactions);
           const pct = Math.min(100, Math.round((saved / goal.targetAmount) * 100));
@@ -196,7 +196,7 @@ export function TodayView() {
           return (
             <div
               key={goal.id}
-              className="rounded-2xl bg-surface-container-highest border border-outline p-3.5 flex flex-col gap-2.5"
+              className="rounded-2xl bg-surface-container-highest border border-outline p-3 flex flex-col gap-2 shrink-0"
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
@@ -234,7 +234,7 @@ export function TodayView() {
   );
 
   const MealsCard = (
-    <article className="bento-glass meal-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-3 flex-1 min-h-0">
+    <article className="bento-glass meal-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-2.5 flex-1 min-h-0 overflow-hidden">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-meal-container text-meal">
@@ -295,7 +295,7 @@ export function TodayView() {
   );
 
   const ResolutionsCard = (
-    <article className="bento-glass resolution-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-3 flex-1 min-h-0">
+    <article className="bento-glass resolution-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-2.5 flex-1 min-h-0 overflow-hidden">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-resolution-container text-resolution">

@@ -8,6 +8,7 @@ import { MealsView } from '@/views/MealsView';
 import { ResolutionsView } from '@/views/ResolutionsView';
 import { WeeklyReviewView } from '@/views/WeeklyReviewView';
 import { SettingsView } from '@/views/SettingsView';
+import { AiCoachView } from '@/views/AiCoachView';
 import { AuthView } from '@/views/AuthView';
 import { QuickHudModal } from '@/components/ui/QuickHudModal';
 
@@ -40,6 +41,7 @@ function AppShell() {
         {activeTab === 'meals' && <MealsView />}
         {activeTab === 'resolutions' && <ResolutionsView />}
         {activeTab === 'review' && <WeeklyReviewView />}
+        {activeTab === 'ai' && <AiCoachView />}
         {activeTab === 'settings' && <SettingsView />}
       </main>
       <QuickHudModal open={hudOpen} onClose={() => setHudOpen(false)} />

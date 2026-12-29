@@ -19,5 +19,10 @@ describe('Maintenance OS App', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Review' }));
     expect(screen.getByText('Weekly Review')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'AI' }));
+    expect(screen.getByText('Maintenance OS AI')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('“Add jogging 10 mins to daily task”'));
+    expect(screen.getByText('Jogging 10 mins')).toBeInTheDocument();
   });
 });
