@@ -16,6 +16,9 @@ export function RadialRing({
   const clamped = Math.max(0, Math.min(100, pct));
   const offset = circumference - (clamped / 100) * circumference;
 
+  const pctFontSize = Math.round(size * 0.27);
+  const subFontSize = Math.max(8, Math.round(size * 0.085));
+
   return (
     <div
       className="relative flex items-center justify-center shrink-0"
@@ -36,11 +39,17 @@ export function RadialRing({
           style={{ transition: 'stroke-dashoffset 280ms cubic-bezier(0.2, 0.9, 0.2, 1)' }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-[40px] leading-none text-on-surface tabular-nums">
+      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+        <span
+          className="font-display leading-none text-on-surface tabular-nums"
+          style={{ fontSize: `${pctFontSize}px` }}
+        >
           {clamped}%
         </span>
-        <span className="font-mono text-[11px] text-habit uppercase tabular-nums mt-1">
+        <span
+          className="font-mono text-habit uppercase tabular-nums leading-none mt-0.5"
+          style={{ fontSize: `${subFontSize}px` }}
+        >
           {subLabel}
         </span>
       </div>

@@ -140,9 +140,9 @@ export function MealsView() {
 
       {/* Main Split: Left (Day's 4 Meal Cards + Meals Library) | Right (Pinned Shopping List) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
-        <div className="lg:col-span-8 flex flex-col gap-3 min-h-0 overflow-y-auto pr-1">
+        <div className="lg:col-span-8 flex flex-col gap-3 min-h-0 overflow-y-auto">
           {/* 2x2 Selected Day Meal Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {SLOTS.map((slot) => {
               const entry = mealPlanEntries.find(
                 (e) =>
@@ -205,22 +205,22 @@ export function MealsView() {
           </div>
 
           {/* Reusable Meals Library */}
-          <section className="bento-glass rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col gap-3">
+          <section className="bento-glass rounded-[28px] bg-surface-container border border-outline p-4 flex flex-col gap-2.5">
             <div>
-              <span className="font-mono text-[11px] text-meal uppercase block">
+              <span className="font-mono text-[10px] text-meal uppercase block">
                 REUSABLE LIBRARY
               </span>
-              <h2 className="font-title text-[18px] font-bold text-on-surface">
+              <h2 className="font-title text-[16px] font-bold text-on-surface">
                 Saved Meals (Assign to {DAYS[selectedDay]})
               </h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-2.5">
               {meals
                 .filter((m) => !m.deletedAt)
                 .map((meal) => (
                   <div
                     key={meal.id}
-                    className="rounded-2xl bg-surface-container-highest border border-outline p-3.5 flex flex-col justify-between gap-2.5"
+                    className="rounded-2xl bg-surface-container-highest border border-outline p-3 flex flex-col justify-between gap-2"
                   >
                     <div>
                       <span className="font-mono text-[10px] text-meal uppercase">
@@ -261,12 +261,12 @@ export function MealsView() {
             <ShoppingBag className="w-5 h-5 text-meal" />
           </div>
 
-          <div className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto pr-1">
+          <div className="flex flex-col gap-1.5 flex-1 min-h-0 overflow-y-auto">
             {currentWeekShoppingList.map((item) => (
               <div
                 key={item.id}
                 className={cn(
-                  'rounded-2xl bg-surface-container-highest border border-outline p-3 flex items-center justify-between gap-2',
+                  'rounded-xl bg-surface-container-highest border border-outline px-3 py-2 flex items-center justify-between gap-2 shrink-0',
                   item.status !== 'needed' && 'opacity-60',
                 )}
               >

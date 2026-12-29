@@ -99,7 +99,7 @@ export function ResolutionsView() {
       </form>
 
       {/* Resolutions List with Linked Habits & Savings */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 min-h-0 overflow-y-auto pr-1">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 content-start flex-1 min-h-0 overflow-y-auto">
         {filtered.map((res) => {
           const linkedHabits = habits.filter((h) => !h.deletedAt && h.resolutionId === res.id);
           const linkedGoals = savingsGoals.filter((g) => !g.deletedAt && g.resolutionId === res.id);

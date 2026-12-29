@@ -145,7 +145,7 @@ export function SavingsView() {
 
       {/* Main Split: Goals Grid (left) + Activity Feed (right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
-        <section className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 auto-rows-fr min-h-0 overflow-y-auto pr-1">
+        <section className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 content-start auto-rows-max min-h-0 overflow-y-auto">
           {filteredGoals.map((goal) => {
             const saved = getGoalSavedAmount(goal.id, transactions);
             const pct = Math.min(100, Math.round((saved / goal.targetAmount) * 100));

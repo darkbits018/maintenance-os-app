@@ -61,23 +61,23 @@
 }
 
 @layer base {
+  html,
   body {
     background-color: var(--color-surface);
     color: var(--color-on-surface);
     font-family: var(--font-body);
+    color-scheme: dark;
   }
+}
 
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #2b2624;
-    border-radius: 9999px;
-  }
+/* Hide scrollbars cleanly across all containers while preserving wheel/touch scroll */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
 }
 
 .bento-glass {
