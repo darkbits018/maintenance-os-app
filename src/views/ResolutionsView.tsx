@@ -31,8 +31,8 @@ export function ResolutionsView() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="bento-glass resolution-glow rounded-[28px] bg-surface-container border border-outline p-6 flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-col gap-3 lg:h-full min-h-0">
+      <div className="bento-glass resolution-glow rounded-[28px] bg-surface-container border border-outline px-6 py-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-resolution-container text-resolution">
             <Star className="w-5 h-5" />
@@ -69,7 +69,7 @@ export function ResolutionsView() {
       {/* Add Resolution Form */}
       <form
         onSubmit={handleAdd}
-        className="bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-wrap items-center gap-3"
+        className="bento-glass rounded-[28px] bg-surface-container border border-outline px-5 py-3.5 flex flex-wrap items-center gap-3 shrink-0"
       >
         <input
           type="text"
@@ -99,7 +99,7 @@ export function ResolutionsView() {
       </form>
 
       {/* Resolutions List with Linked Habits & Savings */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 min-h-0 overflow-y-auto pr-1">
         {filtered.map((res) => {
           const linkedHabits = habits.filter((h) => !h.deletedAt && h.resolutionId === res.id);
           const linkedGoals = savingsGoals.filter((g) => !g.deletedAt && g.resolutionId === res.id);

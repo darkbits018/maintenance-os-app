@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, PiggyBank, Plus } from 'lucide-react';
+import { Bell, PiggyBank, Plus, X } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
 import { getGoalSavedAmount, hasSavedThisMonth } from '@/store/selectors';
 import { SavingsCategory } from '@/types/models';
@@ -21,6 +21,7 @@ export function SavingsView() {
   } = useAppStore();
 
   const [filter, setFilter] = useState<'all' | SavingsCategory>('all');
+  const [showNewModal, setShowNewModal] = useState(false);
   const [name, setName] = useState('');
   const [category, setCategory] = useState<SavingsCategory>('need_to_buy');
   const [target, setTarget] = useState('25000');
@@ -46,39 +47,42 @@ export function SavingsView() {
       resId || null,
     );
     setName('');
+    setShowNewModal(false);
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3 lg:h-full min-h-0">
       {/* Top Strip + 25th Reminder */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-5 bento-glass savings-glow rounded-[28px] bg-surface-container border border-outline p-5 flex items-center justify-between gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 shrink-0">
+        <div className="lg:col-span-5 bento-glass savings-glow rounded-[28px] bg-surface-container border border-outline px-5 py-4 flex items-center justify-between gap-4">
           <div>
             <span className="font-mono text-[11px] text-savings uppercase block">
               TOTAL SAVED & INVESTED
             </span>
-            <span className="font-display text-[44px] leading-none text-on-surface tabular-nums">
-              {formatINR(totalSaved)}
-            </span>
-            <span className="font-mono text-[12px] text-on-surface-muted block mt-1">
-              Target: {formatINR(totalTarget)}
-            </span>
+            <div className="flex items-baseline gap-3">
+              <span className="font-display text-[40px] leading-none text-on-surface tabular-nums">
+                {formatINR(totalSaved)}
+              </span>
+              <span className="font-mono text-[12px] text-on-surface-muted">
+                / {formatINR(totalTarget)}
+              </span>
+            </div>
           </div>
-          <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-savings-container text-savings">
-            <PiggyBank className="w-6 h-6" />
+          <span className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-savings-container text-savings">
+            <PiggyBank className="w-5 h-5" />
           </span>
         </div>
 
-        <div className="lg:col-span-7 bento-glass rounded-[28px] bg-surface-container border border-savings/40 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="lg:col-span-7 bento-glass rounded-[28px] bg-surface-container border border-savings/40 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-savings-container text-savings shrink-0">
-              <Bell className="w-5 h-5" />
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-savings-container text-savings shrink-0">
+              <Bell className="w-4 h-4" />
             </span>
             <div>
-              <span className="font-mono text-[11px] text-savings uppercase block">
+              <span className="font-mono text-[10px] text-savings uppercase block">
                 MONTHLY REMINDER (25TH CHECK)
               </span>
-              <p className="font-body text-[14px] text-on-surface">
+              <p className="font-body text-[13px] text-on-surface">
                 {unloggedGoals.length > 0
                   ? `You haven't logged a saving for ${unloggedGoals[0].name} this month.`
                   : 'All active goals have a deposit logged this month.'}
@@ -89,9 +93,13 @@ export function SavingsView() {
             <button
               type="button"
               onClick={() =>
-                addSavingsDeposit(unloggedGoals[0].id, unloggedGoals[0].monthlyTarget ?? 1000, 'Monthly check-in')
+                addSavingsDeposit(
+                  unloggedGoals[0].id,
+                  unloggedGoals[0].monthlyTarget ?? 1000,
+                  'Monthly check-in',
+                )
               }
-              className="px-4 py-2 rounded-full bg-savings text-on-savings font-label text-[13px] font-semibold hover:opacity-90"
+              className="px-4 py-1.5 rounded-full bg-savings text-on-savings font-label text-[12px] font-semibold hover:opacity-90"
             >
               + Log {formatINR(unloggedGoals[0].monthlyTarget ?? 1000)}
             </button>
@@ -99,114 +107,172 @@ export function SavingsView() {
         </div>
       </div>
 
-      {/* Filter Pills */}
-      <div className="flex items-center gap-2 flex-wrap">
-        {(
-          [
-            ['all', 'All Goals'],
-            ['need_to_buy', 'Need to Buy'],
-            ['investment', 'Investments'],
-            ['savings', 'Savings'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setFilter(id)}
-            className={cn(
-              'px-3.5 py-1.5 rounded-full font-label text-[12px] font-semibold border transition-colors',
-              filter === id
-                ? 'bg-savings-container text-on-savings-container border-savings/50'
-                : 'bg-surface-container text-on-surface-variant border-outline',
-            )}
-          >
-            {label}
-          </button>
-        ))}
+      {/* Filter Pills + New Goal Trigger */}
+      <div className="flex items-center justify-between gap-2 flex-wrap shrink-0">
+        <div className="flex items-center gap-2 flex-wrap">
+          {(
+            [
+              ['all', 'All Goals'],
+              ['need_to_buy', 'Need to Buy'],
+              ['investment', 'Investments'],
+              ['savings', 'Savings'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setFilter(id)}
+              className={cn(
+                'px-3.5 py-1.5 rounded-full font-label text-[12px] font-semibold border transition-colors',
+                filter === id
+                  ? 'bg-savings-container text-on-savings-container border-savings/50'
+                  : 'bg-surface-container text-on-surface-variant border-outline',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowNewModal(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-savings text-on-savings font-label text-[12px] font-semibold hover:opacity-90"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          New Goal
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Dense Goal Cards Grid */}
-        <section className="lg:col-span-8 flex flex-col gap-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredGoals.map((goal) => {
-              const saved = getGoalSavedAmount(goal.id, transactions);
-              const pct = Math.min(100, Math.round((saved / goal.targetAmount) * 100));
-              const res = resolutions.find((r) => r.id === goal.resolutionId);
-              const monthOk = hasSavedThisMonth(goal.id, transactions, now);
+      {/* Main Split: Goals Grid (left) + Activity Feed (right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
+        <section className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 auto-rows-fr min-h-0 overflow-y-auto pr-1">
+          {filteredGoals.map((goal) => {
+            const saved = getGoalSavedAmount(goal.id, transactions);
+            const pct = Math.min(100, Math.round((saved / goal.targetAmount) * 100));
+            const res = resolutions.find((r) => r.id === goal.resolutionId);
+            const monthOk = hasSavedThisMonth(goal.id, transactions, now);
 
-              return (
-                <article
-                  key={goal.id}
-                  className="bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col justify-between gap-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-savings-container text-on-savings-container font-mono text-[10px] uppercase">
-                        {CATEGORY_LABELS[goal.category]}
+            return (
+              <article
+                key={goal.id}
+                className="bento-glass rounded-[24px] bg-surface-container border border-outline p-4 flex flex-col justify-between gap-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-full bg-savings-container text-on-savings-container font-mono text-[10px] uppercase">
+                      {CATEGORY_LABELS[goal.category]}
+                    </span>
+                    {res && (
+                      <span className="px-2 py-0.5 rounded-full bg-resolution-container text-on-resolution-container font-mono text-[10px] uppercase">
+                        #{res.categoryTag}
                       </span>
-                      {res && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-resolution-container text-on-resolution-container font-mono text-[10px] uppercase">
-                          #{res.categoryTag}
-                        </span>
-                      )}
-                    </div>
-                    <span className="font-mono text-[12px] text-savings tabular-nums">{pct}%</span>
+                    )}
                   </div>
+                  <span className="font-mono text-[12px] text-savings tabular-nums">{pct}%</span>
+                </div>
 
-                  <div>
-                    <h3 className="font-title text-[18px] font-bold text-on-surface">{goal.name}</h3>
-                    <span className="font-mono text-[13px] text-on-surface-variant tabular-nums">
-                      {formatINR(saved)} / {formatINR(goal.targetAmount)}
-                    </span>
-                  </div>
+                <div>
+                  <h3 className="font-title text-[16px] font-bold text-on-surface truncate">
+                    {goal.name}
+                  </h3>
+                  <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">
+                    {formatINR(saved)} / {formatINR(goal.targetAmount)}
+                  </span>
+                </div>
 
-                  <div className="w-full h-2.5 rounded-full bg-surface-container-highest overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-savings transition-all duration-300"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
+                <div className="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-savings transition-all duration-300"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="font-mono text-[11px] text-on-surface-muted">
-                      {goal.monthlyTarget ? `${formatINR(goal.monthlyTarget)}/mo` : 'Optional'} ·{' '}
-                      {monthOk ? 'Saved ✓' : 'Pending'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => addSavingsDeposit(goal.id, 1000, 'Quick +₹1,000')}
-                      className="px-3 py-1.5 rounded-full bg-savings-container text-on-savings-container font-label text-[12px] font-semibold hover:opacity-90 active:scale-95 transition-transform"
-                    >
-                      + ₹1,000
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] text-on-surface-muted">
+                    {goal.monthlyTarget ? `${formatINR(goal.monthlyTarget)}/mo` : 'Optional'} ·{' '}
+                    {monthOk ? 'Saved ✓' : 'Pending'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => addSavingsDeposit(goal.id, 1000, 'Quick +₹1,000')}
+                    className="px-2.5 py-1 rounded-full bg-savings-container text-on-savings-container font-label text-[11px] font-semibold hover:opacity-90 active:scale-95 transition-transform"
+                  >
+                    + ₹1,000
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+
+        <aside className="lg:col-span-4 bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col gap-3 min-h-0">
+          <div className="shrink-0">
+            <span className="font-mono text-[11px] text-savings uppercase block">
+              ACTIVITY FEED
+            </span>
+            <h2 className="font-title text-[17px] font-bold text-on-surface">Recent Deposits</h2>
           </div>
+          <div className="flex flex-col gap-2 overflow-y-auto flex-1 min-h-0 pr-1">
+            {transactions
+              .filter((t) => !t.deletedAt)
+              .slice(0, 10)
+              .map((tx) => {
+                const goal = savingsGoals.find((g) => g.id === tx.goalId);
+                return (
+                  <div
+                    key={tx.id}
+                    className="rounded-2xl bg-surface-container-highest border border-outline p-3 flex items-center justify-between gap-2 shrink-0"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-title text-[13px] font-semibold text-on-surface block truncate">
+                        {goal?.name ?? 'Goal'}
+                      </span>
+                      <span className="font-mono text-[10px] text-on-surface-muted uppercase">
+                        {tx.source === 'notification' ? 'UPI' : 'MANUAL'} · {tx.note ?? ''}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[12px] text-savings font-semibold tabular-nums shrink-0">
+                      +{formatINR(tx.amount)}
+                    </span>
+                  </div>
+                );
+              })}
+          </div>
+        </aside>
+      </div>
 
-          {/* Add New Financial Goal */}
+      {/* Add Goal Modal */}
+      {showNewModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setShowNewModal(false)}
+        >
           <form
             onSubmit={handleCreateGoal}
-            className="bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-wrap items-end gap-3"
+            onClick={(e) => e.stopPropagation()}
+            className="bento-glass w-full max-w-md rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col gap-4"
           >
-            <div className="flex-1 min-w-[160px]">
-              <label className="font-mono text-[10px] text-on-surface-muted uppercase block mb-1">
-                Goal Name
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Sony Lens, Mutual Fund"
-                className="w-full rounded-xl bg-surface-container-highest border border-outline px-3 py-2 text-[13px] text-on-surface"
-              />
+            <div className="flex items-center justify-between">
+              <h2 className="font-title text-[18px] font-bold text-on-surface">
+                New Financial Goal
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowNewModal(false)}
+                className="text-on-surface-muted hover:text-on-surface"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <div>
-              <label className="font-mono text-[10px] text-on-surface-muted uppercase block mb-1">
-                Type
-              </label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Goal name (e.g., Sony Lens, SIP)"
+              className="rounded-xl bg-surface-container-highest border border-outline px-3.5 py-2.5 text-[14px] text-on-surface"
+            />
+            <div className="grid grid-cols-2 gap-3">
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as SavingsCategory)}
@@ -216,39 +282,12 @@ export function SavingsView() {
                 <option value="investment">Investment</option>
                 <option value="savings">Savings</option>
               </select>
-            </div>
-            <div className="w-28">
-              <label className="font-mono text-[10px] text-on-surface-muted uppercase block mb-1">
-                Target (₹)
-              </label>
-              <input
-                type="number"
-                value={target}
-                onChange={(e) => setTarget(e.target.value)}
-                className="w-full rounded-xl bg-surface-container-highest border border-outline px-3 py-2 text-[13px] text-on-surface"
-              />
-            </div>
-            <div className="w-28">
-              <label className="font-mono text-[10px] text-on-surface-muted uppercase block mb-1">
-                Monthly (₹)
-              </label>
-              <input
-                type="number"
-                value={monthly}
-                onChange={(e) => setMonthly(e.target.value)}
-                className="w-full rounded-xl bg-surface-container-highest border border-outline px-3 py-2 text-[13px] text-on-surface"
-              />
-            </div>
-            <div>
-              <label className="font-mono text-[10px] text-on-surface-muted uppercase block mb-1">
-                Resolution
-              </label>
               <select
                 value={resId}
                 onChange={(e) => setResId(e.target.value)}
                 className="rounded-xl bg-surface-container-highest border border-outline px-3 py-2 text-[13px] text-on-surface-variant"
               >
-                <option value="">None</option>
+                <option value="">Link Resolution (optional)</option>
                 {resolutions
                   .filter((r) => !r.deletedAt)
                   .map((r) => (
@@ -258,55 +297,31 @@ export function SavingsView() {
                   ))}
               </select>
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="number"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+                placeholder="Target ₹"
+                className="rounded-xl bg-surface-container-highest border border-outline px-3 py-2 text-[13px] text-on-surface"
+              />
+              <input
+                type="number"
+                value={monthly}
+                onChange={(e) => setMonthly(e.target.value)}
+                placeholder="Monthly target ₹"
+                className="rounded-xl bg-surface-container-highest border border-outline px-3 py-2 text-[13px] text-on-surface"
+              />
+            </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-savings text-on-savings font-label text-[13px] font-semibold"
+              className="w-full py-2.5 rounded-full bg-savings text-on-savings font-label text-[13px] font-semibold"
             >
-              <Plus className="w-4 h-4" />
-              Add Goal
+              Create Goal
             </button>
           </form>
-        </section>
-
-        {/* Right: Recent Transactions Feed */}
-        <aside className="lg:col-span-4 bento-glass rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col gap-3">
-          <div>
-            <span className="font-mono text-[11px] text-savings uppercase block">
-              ACTIVITY FEED
-            </span>
-            <h2 className="font-title text-[18px] font-bold text-on-surface">
-              Recent Deposits
-            </h2>
-          </div>
-          <div className="flex flex-col gap-2.5 overflow-y-auto max-h-[480px]">
-            {transactions
-              .filter((t) => !t.deletedAt)
-              .slice(0, 10)
-              .map((tx) => {
-                const goal = savingsGoals.find((g) => g.id === tx.goalId);
-                return (
-                  <div
-                    key={tx.id}
-                    className="rounded-2xl bg-surface-container-highest border border-outline p-3 flex items-center justify-between gap-2"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-title text-[14px] font-semibold text-on-surface block truncate">
-                        {goal?.name ?? 'Goal'}
-                      </span>
-                      <span className="font-mono text-[10px] text-on-surface-muted uppercase">
-                        {tx.source === 'notification' ? 'UPI NOTIFICATION' : 'MANUAL'} ·{' '}
-                        {tx.note ?? ''}
-                      </span>
-                    </div>
-                    <span className="font-mono text-[13px] text-savings font-semibold tabular-nums shrink-0">
-                      +{formatINR(tx.amount)}
-                    </span>
-                  </div>
-                );
-              })}
-          </div>
-        </aside>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

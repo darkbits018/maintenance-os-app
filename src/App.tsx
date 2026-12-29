@@ -33,7 +33,7 @@ function AppShell() {
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden w-full px-5 lg:px-8 py-4 lg:py-5 flex flex-col gap-4">
       <TopNav onOpenHud={() => setHudOpen(true)} />
-      <main className="flex-1 min-h-0 lg:overflow-y-auto">
+      <main className="flex-1 min-h-0 lg:overflow-hidden">
         {activeTab === 'today' && <TodayView />}
         {activeTab === 'habits' && <HabitsView />}
         {activeTab === 'savings' && <SavingsView />}
