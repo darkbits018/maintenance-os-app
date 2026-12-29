@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowUp, PiggyBank, ShoppingBag, Sparkles, Star } from 'lucide-react';
+import { PiggyBank, Send, ShoppingBag, Sparkles, Star } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
 import {
   getDailyCompletionStats,
@@ -13,7 +13,7 @@ import { RadialRing } from '@/components/ui/RadialRing';
 
 type EmbeddedCard =
   | { type: 'today_summary' }
-  | { type: 'habit_added'; title: string; habitId?: string }
+  | { type: 'habit_added'; title: string }
   | { type: 'savings_updated'; goalId: string; amount: number }
   | { type: 'resolution_added'; title: string; tag: string }
   | { type: 'shopping_list' };
@@ -22,6 +22,8 @@ interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   text: string;
+  badge?: string;
+  badgeColor?: 'habit' | 'savings' | 'resolution' | 'meal';
   card?: EmbeddedCard;
 }
 
@@ -52,7 +54,9 @@ export function AiCoachView() {
     {
       id: 'init-1',
       role: 'assistant',
-      text: 'Tell me what to add, log, or check—I can update your habits, savings, resolutions, and shopping list using live interactive cards right here.',
+      text: 'Tell me what to add, log, or check—I update your habits, savings, resolutions, and shopping list with live interactive cards right here:',
+      badge: 'TODAY TELEMETRY',
+      badgeColor: 'habit',
       card: { type: 'today_summary' },
     },
   ]);
@@ -75,7 +79,6 @@ export function AiCoachView() {
     const lower = text.toLowerCase();
     let reply: ChatMessage;
 
-    // 1. Add habit / daily task
     const habitMatch = text.match(/add\s+(.+?)\s+(?:to\s+)?(?:daily\s*tasks?|habits?)/i);
     if (habitMatch) {
       const title = habitMatch[1].trim();
@@ -84,12 +87,12 @@ export function AiCoachView() {
       reply = {
         id: `a-${Date.now()}`,
         role: 'assistant',
-        text: `Added "${formatted}" to your daily tasks. You can tick it off right here:`,
+        text: 'Added to your daily schedule. Tap to check it off right here:',
+        badge: 'HABIT CREATED',
+        badgeColor: 'habit',
         card: { type: 'habit_added', title: formatted },
       };
-    }
-    // 2. Log savings deposit
-    else if (/(log|save|add)\s+₹?\s*([\d,]+)/i.test(text)) {
+    } else if (/(log|save|add)\s+₹?\s*([\d,]+)/i.test(text)) {
       const amtMatch = text.match(/(?:log|save|add)\s+₹?\s*([\d,]+)/i);
       const amount = Number((amtMatch?.[1] ?? '1000').replace(/,/g, '')) || 1000;
       const matchedGoal =
@@ -102,7 +105,9 @@ export function AiCoachView() {
         reply = {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          text: `Logged ${formatINR(amount)} toward ${matchedGoal.name}:`,
+          text: `Logged ${formatINR(amount)} deposit. Progress updated:`,
+          badge: `+${formatINR(amount)} LOGGED`,
+          badgeColor: 'savings',
           card: { type: 'savings_updated', goalId: matchedGoal.id, amount },
         };
       } else {
@@ -112,9 +117,7 @@ export function AiCoachView() {
           text: 'No active savings goals found yet. Create one in the Savings tab first.',
         };
       }
-    }
-    // 3. Add resolution
-    else if (/add\s+(.+?)\s+to\s+(?:2026\s+)?resolutions?/i.test(text)) {
+    } else if (/add\s+(.+?)\s+to\s+(?:2026\s+)?resolutions?/i.test(text)) {
       const resMatch = text.match(/add\s+(.+?)\s+to\s+(?:2026\s+)?resolutions?/i);
       const title = (resMatch?.[1] ?? text).trim();
       const formatted = title.charAt(0).toUpperCase() + title.slice(1);
@@ -123,24 +126,26 @@ export function AiCoachView() {
         id: `a-${Date.now()}`,
         role: 'assistant',
         text: `Added "${formatted}" to your 2026 Resolutions:`,
+        badge: 'RESOLUTION ADDED',
+        badgeColor: 'resolution',
         card: { type: 'resolution_added', title: formatted, tag: 'Personal' },
       };
-    }
-    // 4. Shopping list
-    else if (lower.includes('shopping') || lower.includes('grocery') || lower.includes('buy')) {
+    } else if (lower.includes('shopping') || lower.includes('grocery') || lower.includes('buy')) {
       reply = {
         id: `a-${Date.now()}`,
         role: 'assistant',
         text: 'Here is your auto-combined weekly shopping list—tap items to mark them Bought:',
+        badge: 'SHOPPING LIST',
+        badgeColor: 'meal',
         card: { type: 'shopping_list' },
       };
-    }
-    // 5. Today summary / fallback
-    else {
+    } else {
       reply = {
         id: `a-${Date.now()}`,
         role: 'assistant',
-        text: 'Here is your live Today telemetry. Try asking me to add a habit, log a deposit, add a resolution, or show your shopping list.',
+        text: 'Here is your live Today telemetry. Ask me to add a habit, log a deposit, add a resolution, or check your shopping list.',
+        badge: 'TODAY TELEMETRY',
+        badgeColor: 'habit',
         card: { type: 'today_summary' },
       };
     }
@@ -155,9 +160,9 @@ export function AiCoachView() {
       const stats = getDailyCompletionStats(habits, habitLogs, now);
       const scheduled = getScheduledHabitsForDate(habits, now);
       return (
-        <div className="mt-3 rounded-2xl bg-surface-container border border-outline p-4 flex flex-col gap-3">
+        <div className="rounded-2xl bg-surface-container border border-outline p-4 flex flex-col gap-3">
           <div className="flex items-center gap-4">
-            <RadialRing pct={stats.pct} subLabel={`${stats.completed}/${stats.total}`} size={78} />
+            <RadialRing pct={stats.pct} subLabel={`${stats.completed}/${stats.total}`} size={72} />
             <div>
               <span className="font-mono text-[10px] text-habit uppercase block">
                 LIVE TODAY TELEMETRY
@@ -195,19 +200,15 @@ export function AiCoachView() {
             (l) => !l.deletedAt && l.habitId === matched.id && l.logDate === todayKey && l.completed,
           )
         : false;
-      return (
-        <div className="mt-3 rounded-2xl bg-surface-container border border-habit/40 p-3">
-          {matched && (
-            <HabitRow
-              title={matched.title}
-              completed={done}
-              streak={getHabitStreak(matched, habitLogs, now)}
-              weekDots={[false, false, false, false, false, false, done]}
-              onToggle={() => toggleHabitToday(matched.id, todayKey)}
-            />
-          )}
-        </div>
-      );
+      return matched ? (
+        <HabitRow
+          title={matched.title}
+          completed={done}
+          streak={getHabitStreak(matched, habitLogs, now)}
+          weekDots={[false, false, false, false, false, false, done]}
+          onToggle={() => toggleHabitToday(matched.id, todayKey)}
+        />
+      ) : null;
     }
 
     if (card.type === 'savings_updated') {
@@ -216,17 +217,20 @@ export function AiCoachView() {
       const saved = getGoalSavedAmount(goal.id, transactions);
       const pct = Math.min(100, Math.round((saved / goal.targetAmount) * 100));
       return (
-        <div className="mt-3 rounded-2xl bg-surface-container border border-savings/40 p-4 flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 font-title text-[15px] font-bold text-on-surface">
-              <PiggyBank className="w-4 h-4 text-savings" />
-              {goal.name}
-            </span>
-            <span className="font-mono text-[12px] text-savings tabular-nums">
-              {formatINR(saved)} / {formatINR(goal.targetAmount)}
-            </span>
+        <div className="rounded-2xl bg-surface-container-highest border border-outline p-4 flex flex-col gap-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="font-mono text-[10px] text-savings uppercase block">
+                NEED TO BUY / GOAL
+              </span>
+              <span className="inline-flex items-center gap-2 font-title text-[16px] font-bold text-on-surface">
+                <PiggyBank className="w-4 h-4 text-savings" />
+                {goal.name} — {formatINR(saved)} / {formatINR(goal.targetAmount)}
+              </span>
+            </div>
+            <span className="font-mono text-[12px] text-savings tabular-nums">{pct}%</span>
           </div>
-          <div className="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-surface-container overflow-hidden">
             <div className="h-full rounded-full bg-savings" style={{ width: `${pct}%` }} />
           </div>
         </div>
@@ -235,7 +239,7 @@ export function AiCoachView() {
 
     if (card.type === 'resolution_added') {
       return (
-        <div className="mt-3 rounded-2xl bg-surface-container border border-resolution/40 p-4 flex items-center justify-between gap-3">
+        <div className="rounded-2xl bg-surface-container-highest border border-outline p-4 flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 font-title text-[15px] font-bold text-on-surface">
             <Star className="w-4 h-4 text-resolution" />
             {card.title}
@@ -249,8 +253,8 @@ export function AiCoachView() {
 
     if (card.type === 'shopping_list') {
       return (
-        <div className="mt-3 rounded-2xl bg-surface-container border border-meal/40 p-4 flex flex-col gap-2">
-          <div className="flex items-center gap-2 font-mono text-[11px] text-meal uppercase">
+        <div className="rounded-2xl bg-surface-container-highest border border-outline p-4 flex flex-col gap-2">
+          <div className="flex items-center gap-2 font-mono text-[10px] text-meal uppercase">
             <ShoppingBag className="w-3.5 h-3.5" />
             Weekly Shopping List
           </div>
@@ -267,7 +271,7 @@ export function AiCoachView() {
                     item.status === 'bought' ? 'needed' : 'bought',
                   )
                 }
-                className="rounded-xl bg-surface-container-highest border border-outline px-3 py-2 flex items-center justify-between text-left"
+                className="rounded-xl bg-surface-container border border-outline px-3 py-2 flex items-center justify-between text-left"
               >
                 <span className="font-body text-[13px] text-on-surface capitalize">
                   {item.ingredientName} ({item.totalQuantity} {item.unit})
@@ -286,86 +290,100 @@ export function AiCoachView() {
   };
 
   return (
-    <div className="flex flex-col gap-3 lg:h-full min-h-0 max-w-5xl mx-auto w-full">
-      {/* Header */}
-      <div className="bento-glass review-glow rounded-[28px] bg-surface-container border border-outline px-6 py-4 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-review-container text-on-review-container">
-            <Sparkles className="w-4 h-4" />
+    <div className="lg:h-full min-h-0 flex flex-col items-center justify-center">
+      {/* Centered Dark Bento AI Workspace */}
+      <section
+        aria-label="Maintenance OS AI Workspace"
+        className="bento-glass review-glow w-full max-w-4xl rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col justify-between gap-4 flex-1 min-h-0"
+      >
+        {/* Workspace Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-outline shrink-0">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-review-container border border-review/40 text-on-review-container">
+              <Sparkles className="w-4 h-4" />
+            </span>
+            <div>
+              <h1 className="font-title text-[19px] font-bold text-on-surface">
+                Maintenance OS AI
+              </h1>
+              <span className="font-mono text-[11px] text-on-surface-muted uppercase">
+                LOCAL-FIRST COMMAND & TELEMETRY AGENT
+              </span>
+            </div>
+          </div>
+          <span className="font-mono text-[10px] text-habit-cyan bg-habit-container/60 border border-habit/30 px-3 py-1.5 rounded-full uppercase">
+            IN-CHAT LIVE COMPONENTS
           </span>
-          <div>
-            <span className="font-mono text-[10px] text-review uppercase block">
-              INTERACTIVE ASSISTANT
-            </span>
-            <h1 className="font-title text-[19px] font-bold text-on-surface">
-              Maintenance OS AI
-            </h1>
-          </div>
         </div>
-        <span className="font-mono text-[11px] text-on-surface-muted uppercase">
-          IN-CHAT LIVE COMPONENTS
-        </span>
-      </div>
 
-      {/* Chat Messages */}
-      <div className="bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex-1 min-h-0 overflow-y-auto flex flex-col gap-4">
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            className={
-              msg.role === 'user'
-                ? 'self-end max-w-xl rounded-2xl bg-surface-container-highest border border-outline px-4 py-3'
-                : 'self-start w-full max-w-2xl rounded-2xl bg-surface-container-high border border-outline px-4 py-3.5'
-            }
-          >
-            <span className="font-mono text-[10px] text-on-surface-muted uppercase block mb-1">
-              {msg.role === 'user' ? 'YOU' : 'MAINTENANCE OS'}
-            </span>
-            <p className="font-body text-[14px] text-on-surface">{msg.text}</p>
-            {msg.card && renderCard(msg.card)}
+        {/* Chat Thread */}
+        <div className="flex flex-col gap-3.5 flex-1 min-h-0 overflow-y-auto py-1">
+          {messages.map((msg) =>
+            msg.role === 'user' ? (
+              <div key={msg.id} className="flex justify-end">
+                <div className="max-w-lg rounded-[24px] bg-surface-container-highest border border-outline-variant px-5 py-2.5">
+                  <span className="font-body text-[14px] text-on-surface">{msg.text}</span>
+                </div>
+              </div>
+            ) : (
+              <div key={msg.id} className="flex justify-start">
+                <div className="w-full max-w-2xl rounded-[24px] bg-surface-container-high border border-outline p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-body text-[14px] text-on-surface-variant">{msg.text}</span>
+                    {msg.badge && (
+                      <span className="font-mono text-[10px] text-habit uppercase shrink-0">
+                        {msg.badge}
+                      </span>
+                    )}
+                  </div>
+                  {msg.card && renderCard(msg.card)}
+                </div>
+              </div>
+            ),
+          )}
+          <div ref={bottomRef} />
+        </div>
+
+        {/* Bottom Quick-Prompt Chips & Input Bar */}
+        <div className="flex flex-col gap-3 pt-3 border-t border-outline shrink-0">
+          <div className="flex items-center gap-2 overflow-x-auto">
+            {SUGGESTIONS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => handleSend(s)}
+                className="px-3.5 py-1.5 rounded-full bg-surface-container-highest border border-outline hover:border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-[12px] whitespace-nowrap transition-colors"
+              >
+                “{s}”
+              </button>
+            ))}
           </div>
-        ))}
-        <div ref={bottomRef} />
-      </div>
 
-      {/* Quick Prompt Chips + Input */}
-      <div className="flex flex-col gap-2.5 shrink-0">
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-          {SUGGESTIONS.map((s) => (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend();
+            }}
+            className="flex items-center gap-3 rounded-full bg-surface-container-highest border border-outline p-1.5 pl-5"
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask Maintenance OS to log habits, deposits, meals, or resolutions..."
+              className="flex-1 bg-transparent border-0 focus:outline-none text-[14px] text-on-surface placeholder:text-on-surface-muted font-body"
+            />
             <button
-              key={s}
-              type="button"
-              onClick={() => handleSend(s)}
-              className="px-3.5 py-1.5 rounded-full bg-surface-container border border-outline hover:border-review/60 font-label text-[12px] text-on-surface-variant whitespace-nowrap transition-colors"
+              type="submit"
+              aria-label="Send message"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-review text-on-review font-label text-[13px] font-semibold hover:bg-review-ember shadow-[0_0_20px_rgba(255,77,0,0.4)] shrink-0 transition-colors"
             >
-              “{s}”
+              <span>Send</span>
+              <Send className="w-3.5 h-3.5" />
             </button>
-          ))}
+          </form>
         </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
-          className="rounded-full bg-surface-container border border-outline focus-within:border-review/60 p-1.5 pl-5 flex items-center gap-2"
-        >
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask AI: e.g., Add jogging 10 mins to daily task..."
-            className="flex-1 bg-transparent text-[14px] text-on-surface placeholder:text-on-surface-muted focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="Send message"
-            className="w-9 h-9 rounded-full bg-review text-on-review flex items-center justify-center hover:bg-review-ember transition-colors"
-          >
-            <ArrowUp className="w-4 h-4" />
-          </button>
-        </form>
-      </div>
+      </section>
     </div>
   );
 }
