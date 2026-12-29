@@ -31,7 +31,7 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+    <div className="min-h-screen w-full px-5 lg:px-8 py-5 flex flex-col gap-5">
       <TopNav onOpenHud={() => setHudOpen(true)} />
       <main className="flex-1">
         {activeTab === 'today' && <TodayView />}
