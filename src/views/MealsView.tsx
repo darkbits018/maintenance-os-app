@@ -35,9 +35,9 @@ export function MealsView() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3 lg:h-full min-h-0">
       {/* Top Day-Selector Pill Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="inline-flex items-center gap-1 p-1.5 rounded-full bg-surface-container-high border border-outline overflow-x-auto">
           {DAYS.map((day, idx) => (
             <button
@@ -69,7 +69,7 @@ export function MealsView() {
       </div>
 
       {/* Daily Macro Targets Strip */}
-      <div className="bento-glass meal-glow rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col gap-4">
+      <div className="bento-glass meal-glow rounded-[28px] bg-surface-container border border-outline px-5 py-4 flex flex-col gap-3 shrink-0">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {(
             [
@@ -139,8 +139,8 @@ export function MealsView() {
       </div>
 
       {/* Main Split: Left (Day's 4 Meal Cards + Meals Library) | Right (Pinned Shopping List) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8 flex flex-col gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
+        <div className="lg:col-span-8 flex flex-col gap-3 min-h-0 overflow-y-auto pr-1">
           {/* 2x2 Selected Day Meal Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {SLOTS.map((slot) => {
@@ -248,8 +248,8 @@ export function MealsView() {
         </div>
 
         {/* Right: Pinned Auto-Combined Weekly Shopping List */}
-        <aside className="lg:col-span-4 bento-glass rounded-[28px] bg-surface-container border border-outline p-6 flex flex-col gap-4">
-          <div className="flex items-center justify-between">
+        <aside className="lg:col-span-4 bento-glass rounded-[28px] bg-surface-container border border-outline p-5 flex flex-col gap-3 min-h-0">
+          <div className="flex items-center justify-between shrink-0">
             <div>
               <span className="font-mono text-[11px] text-meal-tangerine uppercase block">
                 AUTO-COMBINED
@@ -261,7 +261,7 @@ export function MealsView() {
             <ShoppingBag className="w-5 h-5 text-meal" />
           </div>
 
-          <div className="flex flex-col gap-2 max-h-[540px] overflow-y-auto">
+          <div className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto pr-1">
             {currentWeekShoppingList.map((item) => (
               <div
                 key={item.id}

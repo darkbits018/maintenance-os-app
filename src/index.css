@@ -66,6 +66,18 @@
     color: var(--color-on-surface);
     font-family: var(--font-body);
   }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2b2624;
+    border-radius: 9999px;
+  }
 }
 
 .bento-glass {
